@@ -1,146 +1,95 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Food in Woods | Pure Veg</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f7faf5;color:#203b28}
-button{border:0;border-radius:9px;padding:12px 18px;background:#28683d;color:white;cursor:pointer}
-header{background:white;padding:18px;text-align:center;box-shadow:0 2px 10px #0001}
-header h1{margin:5px;color:#28683d}
-.hero{margin:18px;padding:55px 20px;border-radius:18px;text-align:center;color:white;background:linear-gradient(135deg,#153c25,#679b58)}
-.hero h2{font-size:30px}
-section{padding:18px;margin:18px;background:white;border-radius:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.food{border:1px solid #e5eee5;border-radius:13px;padding:12px}
-.food img{width:100%;height:150px;object-fit:cover;border-radius:10px}
-.food h3{margin-bottom:5px}
-.price{color:#26743d;font-weight:bold}
-.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
-.cart-item button{padding:7px 11px}
-input,select{padding:12px;border:1px solid #ddd;border-radius:8px;width:100%;margin:7px 0}
-footer{text-align:center;padding:25px;color:#607565}
-#language{background:#e5f0e3;color:#205b34}
-</style>
-</head>
+:root{--green:#176b45;--dark:#123b2a;--cream:#f7faf6;--gold:#d9a441}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--cream);color:#203329}
+header{background:linear-gradient(120deg,#103b29,#218253);color:white;padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:30px;letter-spacing:1px}header p{margin:8px 0 0}
+nav{position:sticky;top:0;background:white;padding:10px;display:flex;gap:8px;overflow:auto;box-shadow:0 2px 10px #0001;z-index:5}
+button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
+nav button{white-space:nowrap;background:#e7f1eb;color:var(--dark)}nav button.active{background:var(--green);color:white}
+main{max-width:1100px;margin:auto;padding:16px}.intro{background:white;border-radius:16px;padding:18px;margin-bottom:15px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.controls input,.controls select{padding:12px;border:1px solid #ccd8cf;border-radius:10px;flex:1;min-width:140px;background:white}
+h2{color:var(--dark);margin:24px 0 12px}.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.item{background:white;border:1px solid #e3ebe5;border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.item small{display:block;color:#6b7d72;margin-top:5px}.price{font-weight:bold;color:var(--green);white-space:nowrap}
+.add{padding:8px 12px;min-width:42px}.cart{background:white;border-radius:16px;padding:16px;margin-top:24px;border:1px solid #dce8df}
+.cartrow{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf1ed}.qty button{padding:4px 9px;margin:0 3px}
+.total{font-size:22px;font-weight:bold;text-align:right;margin:14px 0;color:var(--dark)}
+footer{text-align:center;padding:25px;color:#6b7d72}.muted{color:#6b7d72;font-size:13px}
+@media(max-width:500px){header h1{font-size:24px}.item{padding:11px}}
+</style></head>
 <body>
-
-<header>
-<h1>🌿 FOOD IN WOODS</h1>
-<p>PURE VEG RESTAURANT · SAKOLI</p>
-<button id="language" onclick="changeLanguage()">हिंदी / English</button>
-</header>
-
-<div class="hero">
-<h2 id="welcomeTitle">Fresh Food, Happy Mood!</h2>
-<p>Enjoy delicious vegetarian food with your family.</p>
-<button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button>
-</div>
-
-<section id="menu">
-<h2 id="menuTitle">Our Food Menu</h2>
-<input id="search" placeholder="Search your favourite food..." oninput="showMenu()">
-<div class="grid" id="foodList"></div>
-</section>
-
-<section>
-<h2>🛒 Your Cart</h2>
-<div id="cartItems">Your cart is empty.</div>
-<h3 id="total">Total: ₹0</h3>
-
-<h3>Order Type</h3>
-<select id="orderType">
-<option value="Takeaway">Takeaway</option>
-<option value="Dine-in">Dine-in</option>
-</select>
-
-<input id="table" placeholder="Table number (for dine-in)">
-<p><b>WhatsApp ordering:</b> Demo mode until the restaurant approves its number.</p>
-<button onclick="placeOrder()">Place Demo Order</button>
-</section>
-
-<footer>
-<p>Food in Woods Pure Veg</p>
-<p>Made with ❤️</p>
-</footer>
-
+<header><div style="font-size:13px;letter-spacing:3px">WELCOME TO</div><h1>FOOD IN WOODS</h1><p>PURE VEG • Sakoli, Maharashtra</p><p id="tagline">Fresh taste, happy moments.</p></header>
+<nav id="nav"></nav>
+<main>
+<section class="intro"><h2 style="margin-top:0" id="welcome">Welcome to Food in Woods</h2>
+<p id="description">Explore our menu, add your favourites to the cart and choose dine-in or takeaway.</p>
+<div class="controls">
+<button id="lang" onclick="toggleLang()">हिंदी</button>
+<input id="search" placeholder="Search dishes..." oninput="render()">
+<select id="service"><option value="Dine-in">Dine-in</option><option value="Takeaway">Takeaway</option></select>
+<select id="table"><option value="">Select table (if dining in)</option></select>
+</div></section>
+<div id="menu"></div>
+<section class="cart"><h2 style="margin-top:0" id="cartTitle">Your Cart</h2><div id="cartItems" class="muted">Your cart is empty.</div>
+<div class="total" id="total">Total: ₹0</div>
+<button onclick="sendOrder()" style="width:100%;padding:14px" id="orderBtn">Continue on WhatsApp</button>
+<p class="muted">Demo ordering: WhatsApp opens a prepared message. The order is placed only after you press Send. Restaurant WhatsApp number must be added by the owner before accepting real orders.</p></section>
+</main><footer>© Food in Woods • Pure Vegetarian</footer>
 <script>
-const foods=[
-{name:"Paneer Masala",price:180,image:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500"},
-{name:"Veg Fried Rice",price:120,image:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500"},
-{name:"Dal Tadka",price:100,image:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500"},
-{name:"Veg Thali",price:150,image:"https://images.unsplash.com/photo-1547592180-85f173990554?w=500"},
-{name:"Butter Roti",price:20,image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500"}
+const menuData = [
+["Starters",[
+["Roast papad",20],["Fry papad",30],["Masala Papad",50],["Payz Pakoda",90],["Paneer Pakoda",130],["Mix Pakoda",130],["Veg Manchurian",120],["Paneer Stick",160],["Veg Cutlet",140],["Paneer 65",200],["Crispy Veg",180],["Crispy American Corn",190],["Veg Bullet",190],["Chili Baby Corn Mashroom",200],["Chili Potato",120],["Chili Channa",160],["Chili Paneer",180],["Chili Mashroom",180],["Soya Chap Chili",180],["Chili Baby Corn",170],["Soya Chap 65",160],["Lassun Fry",100],["Green Peace Fry",100],["Matar lassan Fry",130],["Paneer Sutti Putti",220],["Veg Gold Coin",190],["Peanut Masala",100],["Paneer Black pepper",200],["Mashroom Black pepper",200],["Baby Corn Black pepper",220]]],
+["Veg Main Courses",[
+["Aloo Gobi Masala",190],["Jeera Aloo",160],["Dum Aloo Punjabi",200],["Veg kolhapuri (spicy)",200],["Mix Veg",180],["Baingan Masala",180],["Baingan Bharta",180],["Tomato Chutney",170],["Bhindi Masala",150],["Karari Bhindi",150],["Canna Masala",160],["Sev Bhaji",160],["Veg Maratha",180],["Veg Kofta",180],["Veg Patiala",200],["Veg Andacurry",200],["Veg Bhuna Masala",210],["Veg Divani Handi",210],["Veg Hyderabadi",200],["Veg Keema Kasturi",220],["Veg Khorma",220],["Veg Jaipuri",220],["Veg Soya Chap Masala",220],["Soya Chap Rara Masala",230],["Soya Chap Tikka Masala",230],["Mushroom Babycorn Masala",240],["Mushroom Masala",220],["Mutter Mushroom Masala",210],["Kaju Curry (White/Red)",290],["Methi Mattar Masala",190],["Malai kofta (sweet)",240]]],
+["Paneer Main Courses",[
+["Paneer Masala",200],["Paneer Butter Masala",210],["Palak Paneer",230],["Paneer Tikka Masala",250],["Paneer Do Pyaza",210],["Kadhai Paneer",220],["Shahi Paneer (sweet)",240],["Mutter Paneer",200],["Saoji Paneer (spicy)",210],["Paneer Bhurji",230],["Paneer Akbari",280],["Paneer Lacchedar",240],["Paneer Angara",340],["Paneer Lazhani",220],["Paneer Lababdar",240],["Paneer Kolhapuri (spicy)",210],["Paneer Punjabi",250],["Paneer Amritsari",260],["Paneer Rasbhari",250],["Paneer Patiala",260],["Paneer Rara Masala",260],["Paneer Haryali Tikka Masla",240],["Paneer Lahori",260],["Paneer Afgani",230],["Paneer Banjara",260],["Paneer Jaipuri",270],["Paneer Rara masala",240],["Paneer Khima Masala",250]]],
+["Fried Rice",[
+["Veg Loaded Fried Rice",160],["Cocktail Rice",140],["Veg Triple Rice",160],["Paneer Triple Rice",170],["Soya Chap Fried Rice",160],["Veg Sizzler",200],["Chilly Garlic Rice",130],["Singapore Paneer Fried Rice",160],["Singapore Fried Rice",140],["Schezwan Fried Rice",140],["Veg Fried Rice",130],["Manchurian Fired Rice",140],["Paneer Fried Rice",160]]],
+["Noodles",[
+["American Chop Suey",180],["Veg Loaded Noddle",160],["Veg Triple Noddle",160],["Paneer Triple Noddle",170],["Soya Chap Noddle",160],["Chilly Garlic Noddle",130],["Singapore Paneer Noddle",150],["Singapore Noddle",140],["Schezwan Noddle",130],["Veg Noddle",120],["Manchurian Noddle",130],["Paneer Noddle",150],["American Noddle",160],["Hakka Noddle",170]]],
+["Dosa",[
+["Plain dosa",60],["Butter Dosa",70],["Masala Dosa",70],["Cut Masala Dosa",80],["Butter Masala Dosa",80],["Cheese Masala Dosa",90],["Paneer Masala Dosa",90],["Paper Masala Dosa",100],["Jini Dosa",120],["Chili Paneer Dosa",150]]],
+["Utapam",[["Onion Uthapam",60],["Tomato Uthapam",60],["Mix Uthapam",70],["Paneer Uthapam",80],["Veg Overload",100]]],
+["Paratha",[["Aloo Paratha",70],["Aloo Pyaz Paratha",80],["Gobi Paratha",80],["Mix Paratha",90],["Paneer Paratha",120]]],
+["Breakfast Special",[["Poha",30],["Upma",40],["Chole Bhatore",130],["Idli",50],["Sambar Vada",60],["Appe",60],["Sabudana Khicdhi",60],["Sabudana Vada",60]]],
+["Tea & Beverages",[["Tea",15],["Black Tea",15],["Elaichi Tea",20],["Adrak Tea",20],["Coffee",25],["Milk",30],["Bread Butter",20]]],
+["Rice Varieties",[
+["Steam Rice (Half)",60],["Steam Rice (Full)",100],["Jeera Rice (Half)",70],["Jeera Rice (Full)",120],["Garlic Jeera Rice (Half)",80],["Garlic Jeera Rice (Full)",140]]],
+["Pulav",[
+["Paneer Pulav",180],["Veg Pulav",170],["Veg Biryani",190],["Mattar Pulav",180],["Curd Rice",160],["Masala Rice",160],["Tawa Pulav",180],["Kamdhenu Rice",170],["Namdev Rice",180]]],
+["Dal",[
+["Plain Dal (Half)",60],["Plain Dal (Full)",110],["Jeer Dal (Half)",70],["Jeer Dal (Full)",120],["Dal Fry (Half)",70],["Dal Fry (Full)",130],["Dal Tadka (Half)",80],["Dal Tadka (Full)",140],["Dal kolhapuri (Half)",80],["Dal kolhapuri (Full)",150],["Dal Makhani",180]]],
+["Dal Khichdi",[["Dal Khichdi",170],["Masala khichdi",170],["Butter Dal Khichdi",190],["Palak Dal",150],["Masala Khichadi Tadka",180]]],
+["Rolls",[["Veg Roll",70],["Paneer Roll",90],["Chili Paneer Roll",100],["Paneer Tikka Roll",100],["Veg Overload Roll",120]]],
+["French Fries",[
+["French Fries (Half)",60],["French Fries (Full)",90],["French Fries Peri Peri (Half)",70],["French Fries Peri Peri (Full)",100],["Masala French Fries (Half)",70],["Masala French Fries (Full)",100],["Cheese Fries (Half)",80],["Cheese Fries (Full)",120]]],
+["Cold Coffee",[["Cold Coffee",60],["Ice Coffee",60],["Ice Mocha",70],["Brawnie Thick Shake",80],["Thick Hot Chocolate",90],["Coffee Freakshake",120]]],
+["Mocktails",[["Green Mint",80],["Blue Coraco",80],["Mojito Mint",80]]],
+["Sandwich",[["Veg Sandwich",70],["Veg Cheese Sandwich",80],["Chocolate Sandwich",80],["Paneer Sandwich",90],["Cheese Corn Sandwich",90],["Bombaiya Sandwich",90],["Tomatino Sandwich",100],["Tandoori Tikka Sandwich",100],["Pizza Sandwich",120],["Triple Layer Paneer Sandwich",120]]],
+["Pizza",[["Margarita Pizza",110],["Onion & Capsicum Pizza",120],["Cheese Corn Pizza",130],["Peppy Paneer Pizza",150],["Paneer Tikka Pizza",150],["Mexican Green Wave",160]]],
+["Burger",[["Aloo Tikki",60],["Veg Loaded",80],["Veg Cheese",80],["Veg Loaded Cheese",90],["Tandoori Tika",110],["Double patty",90]]],
+["Indian Breads",[["Tawa Roti",10],["Butter Roti",15],["Paratha",15],["Butter Paratha",20],["Laccha Paratha",40],["Masala Roti",30]]],
+["Tandoor Roti",[["Tandoor Roti",15],["Tandoor Butter Roti",20],["Plain Naan",30],["Butter Naan",40],["Garlic Naan",50],["Cheese Naan",60],["Masala Kulcha",70],["Butter Kulcha",70]]],
+["Sweets",[["Lassi",60],["Gulab Jamun",30],["Shrikhand",50],["Rasgula",40],["Dahi",30],["Cold Drink",25],["Ice Crem",40]]]
 ];
-let cart=[];
-let hindi=false;
-
-function showMenu(){
-const q=document.getElementById("search").value.toLowerCase();
-document.getElementById("foodList").innerHTML=foods
-.filter(f=>f.name.toLowerCase().includes(q))
-.map(f=>`<div class="food">
-<img src="${f.image}" alt="${f.name}">
-<h3>${f.name}</h3>
-<p class="price">₹${f.price}</p>
-<button onclick="addToCart('${f.name}')">Add to Cart +</button>
-</div>`).join("");
-}
-
-function addToCart(name){
-const item=cart.find(x=>x.name===name);
-if(item)item.qty++;
-else cart.push({...foods.find(f=>f.name===name),qty:1});
-showCart();
-}
-
-function changeQty(name,change){
-const item=cart.find(x=>x.name===name);
-if(!item)return;
-item.qty+=change;
-if(item.qty<=0)cart=cart.filter(x=>x.name!==name);
-showCart();
-}
-
-function showCart(){
-const box=document.getElementById("cartItems");
-if(!cart.length)box.innerHTML="Your cart is empty.";
-else box.innerHTML=cart.map(x=>`
-<div class="cart-item">
-<span>${x.name} × ${x.qty}</span>
-<span>
-<button onclick="changeQty('${x.name}',-1)">−</button>
-<button onclick="changeQty('${x.name}',1)">+</button>
-</span>
-</div>`).join("");
-const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
-document.getElementById("total").innerText="Total: ₹"+total;
-}
-
-function placeOrder(){
-if(!cart.length){alert("Please add food first!");return;}
-const type=document.getElementById("orderType").value;
-const table=document.getElementById("table").value;
-if(type==="Dine-in"&&!table.trim()){
-alert("Please enter table number.");return;
-}
-let msg="Food in Woods Demo Order\n";
-msg+="Order Type: "+type+"\n";
-if(type==="Dine-in")msg+="Table: "+table+"\n";
-cart.forEach(x=>msg+=x.name+" x "+x.qty+" = ₹"+(x.price*x.qty)+"\n");
-msg+=document.getElementById("total").innerText;
-alert(msg+"\n\nThis is a demo. No real order has been sent.");
-}
-
-function changeLanguage(){
-hindi=!hindi;
-document.getElementById("welcomeTitle").innerText=hindi?"ताज़ा खाना, खुशियों के साथ!":"Fresh Food, Happy Mood!";
-document.getElementById("menuTitle").innerText=hindi?"हमारा खाना मेन्यू":"Our Food Menu";
-}
-showMenu();
-showCart();
-</script>
-</body>
-</html>
+let cart={},currentLang="en";
+const nav=document.getElementById("nav"), menu=document.getElementById("menu");
+for(let i=1;i<=20;i++){let o=document.createElement("option");o.value=i;o.textContent="Table "+i;document.getElementById("table").appendChild(o)}
+const params=new URLSearchParams(location.search);if(params.get("table"))document.getElementById("table").value=params.get("table");
+function buildNav(){nav.innerHTML="";menuData.forEach(([cat],i)=>{let b=document.createElement("button");b.textContent=cat;b.onclick=()=>document.getElementById("cat"+i).scrollIntoView({behavior:"smooth"});nav.appendChild(b)})}
+function render(){let q=document.getElementById("search").value.toLowerCase();menu.innerHTML="";
+menuData.forEach(([cat,items],i)=>{let matches=items.filter(x=>x[0].toLowerCase().includes(q));if(!matches.length)return;
+let sec=document.createElement("section");sec.id="cat"+i;let h=document.createElement("h2");h.textContent=cat;sec.appendChild(h);
+let grid=document.createElement("div");grid.className="items";matches.forEach(([name,price])=>{let d=document.createElement("div");d.className="item";let info=document.createElement("div");info.innerHTML="<strong>"+name+"</strong><small>Freshly prepared • Pure veg</small>";let right=document.createElement("div");right.style.textAlign="right";right.innerHTML='<div class="price">₹'+price+'</div>';let b=document.createElement("button");b.className="add";b.textContent="+ Add";b.onclick=()=>{cart[name]=(cart[name]||0)+1;updateCart()};right.appendChild(b);d.append(info,right);grid.appendChild(d)});sec.appendChild(grid);menu.appendChild(sec)})}
+function updateCart(){let box=document.getElementById("cartItems");box.innerHTML="";let total=0,n=0;Object.entries(cart).forEach(([name,qty])=>{let price=0;for(let [,items] of menuData){let found=items.find(x=>x[0]===name);if(found){price=found[1];break}}total+=price*qty;n+=qty;let row=document.createElement("div");row.className="cartrow";row.innerHTML='<span>'+name+' × '+qty+'</span><span class="qty"><button onclick="changeQty('+JSON.stringify(name)+',-1)">−</button> ₹'+price*qty+' <button onclick="changeQty('+JSON.stringify(name)+',1)">+</button></span>';box.appendChild(row)});
+if(!n)box.textContent="Your cart is empty.";document.getElementById("total").textContent="Total: ₹"+total}
+function changeQty(name,d){cart[name]=(cart[name]||0)+d;if(cart[name]<=0)delete cart[name];updateCart()}
+function sendOrder(){if(!Object.keys(cart).length){alert("Please add items to your cart.");return}let service=document.getElementById("service").value,table=document.getElementById("table").value;let lines=Object.entries(cart).map(([n,q])=>n+" × "+q).join("%0A");let total=document.getElementById("total").textContent;let msg="Hello Food in Woods!%0AOrder type: "+service+"%0ATable: "+(table||"Not selected")+"%0AItems:%0A"+lines+"%0A"+total+"%0AThis is a website demo order.";alert("Demo mode: restaurant WhatsApp number has not been connected yet. The menu and cart are working. Ask the owner for the official number before enabling orders.")}
+function toggleLang(){currentLang=currentLang==="en"?"hi":"en";document.getElementById("lang").textContent=currentLang==="en"?"हिंदी":"English";document.getElementById("welcome").textContent=currentLang==="en"?"Welcome to Food in Woods":"Food in Woods में आपका स्वागत है";document.getElementById("description").textContent=currentLang==="en"?"Explore our menu, add your favourites to the cart and choose dine-in or takeaway.":"मेन्यू देखें, पसंदीदा खाने को कार्ट में जोड़ें और Dine-in या Takeaway चुनें।";document.getElementById("cartTitle").textContent=currentLang==="en"?"Your Cart":"आपकी कार्ट";document.getElementById("orderBtn").textContent=currentLang==="en"?"Continue on WhatsApp":"WhatsApp पर आगे बढ़ें"}
+buildNav();render();updateCart();
+</script></body></html>
