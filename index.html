@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food in Woods | Pure Veg</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f7faf5;color:#203b28}
+button{border:0;border-radius:9px;padding:12px 18px;background:#28683d;color:white;cursor:pointer}
+header{background:white;padding:18px;text-align:center;box-shadow:0 2px 10px #0001}
+header h1{margin:5px;color:#28683d}
+.hero{margin:18px;padding:55px 20px;border-radius:18px;text-align:center;color:white;background:linear-gradient(135deg,#153c25,#679b58)}
+.hero h2{font-size:30px}
+section{padding:18px;margin:18px;background:white;border-radius:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.food{border:1px solid #e5eee5;border-radius:13px;padding:12px}
+.food img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+.food h3{margin-bottom:5px}
+.price{color:#26743d;font-weight:bold}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;gap:8px}
+.cart-item button{padding:7px 11px}
+input,select{padding:12px;border:1px solid #ddd;border-radius:8px;width:100%;margin:7px 0}
+footer{text-align:center;padding:25px;color:#607565}
+#language{background:#e5f0e3;color:#205b34}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 FOOD IN WOODS</h1>
+<p>PURE VEG RESTAURANT · SAKOLI</p>
+<button id="language" onclick="changeLanguage()">हिंदी / English</button>
+</header>
+
+<div class="hero">
+<h2 id="welcomeTitle">Fresh Food, Happy Mood!</h2>
+<p>Enjoy delicious vegetarian food with your family.</p>
+<button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Explore Menu ↓</button>
+</div>
+
+<section id="menu">
+<h2 id="menuTitle">Our Food Menu</h2>
+<input id="search" placeholder="Search your favourite food..." oninput="showMenu()">
+<div class="grid" id="foodList"></div>
+</section>
+
+<section>
+<h2>🛒 Your Cart</h2>
+<div id="cartItems">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+
+<h3>Order Type</h3>
+<select id="orderType">
+<option value="Takeaway">Takeaway</option>
+<option value="Dine-in">Dine-in</option>
+</select>
+
+<input id="table" placeholder="Table number (for dine-in)">
+<p><b>WhatsApp ordering:</b> Demo mode until the restaurant approves its number.</p>
+<button onclick="placeOrder()">Place Demo Order</button>
+</section>
+
+<footer>
+<p>Food in Woods Pure Veg</p>
+<p>Made with ❤️</p>
+</footer>
+
+<script>
+const foods=[
+{name:"Paneer Masala",price:180,image:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=500"},
+{name:"Veg Fried Rice",price:120,image:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500"},
+{name:"Dal Tadka",price:100,image:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=500"},
+{name:"Veg Thali",price:150,image:"https://images.unsplash.com/photo-1547592180-85f173990554?w=500"},
+{name:"Butter Roti",price:20,image:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500"}
+];
+let cart=[];
+let hindi=false;
+
+function showMenu(){
+const q=document.getElementById("search").value.toLowerCase();
+document.getElementById("foodList").innerHTML=foods
+.filter(f=>f.name.toLowerCase().includes(q))
+.map(f=>`<div class="food">
+<img src="${f.image}" alt="${f.name}">
+<h3>${f.name}</h3>
+<p class="price">₹${f.price}</p>
+<button onclick="addToCart('${f.name}')">Add to Cart +</button>
+</div>`).join("");
+}
+
+function addToCart(name){
+const item=cart.find(x=>x.name===name);
+if(item)item.qty++;
+else cart.push({...foods.find(f=>f.name===name),qty:1});
+showCart();
+}
+
+function changeQty(name,change){
+const item=cart.find(x=>x.name===name);
+if(!item)return;
+item.qty+=change;
+if(item.qty<=0)cart=cart.filter(x=>x.name!==name);
+showCart();
+}
+
+function showCart(){
+const box=document.getElementById("cartItems");
+if(!cart.length)box.innerHTML="Your cart is empty.";
+else box.innerHTML=cart.map(x=>`
+<div class="cart-item">
+<span>${x.name} × ${x.qty}</span>
+<span>
+<button onclick="changeQty('${x.name}',-1)">−</button>
+<button onclick="changeQty('${x.name}',1)">+</button>
+</span>
+</div>`).join("");
+const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+document.getElementById("total").innerText="Total: ₹"+total;
+}
+
+function placeOrder(){
+if(!cart.length){alert("Please add food first!");return;}
+const type=document.getElementById("orderType").value;
+const table=document.getElementById("table").value;
+if(type==="Dine-in"&&!table.trim()){
+alert("Please enter table number.");return;
+}
+let msg="Food in Woods Demo Order\n";
+msg+="Order Type: "+type+"\n";
+if(type==="Dine-in")msg+="Table: "+table+"\n";
+cart.forEach(x=>msg+=x.name+" x "+x.qty+" = ₹"+(x.price*x.qty)+"\n");
+msg+=document.getElementById("total").innerText;
+alert(msg+"\n\nThis is a demo. No real order has been sent.");
+}
+
+function changeLanguage(){
+hindi=!hindi;
+document.getElementById("welcomeTitle").innerText=hindi?"ताज़ा खाना, खुशियों के साथ!":"Fresh Food, Happy Mood!";
+document.getElementById("menuTitle").innerText=hindi?"हमारा खाना मेन्यू":"Our Food Menu";
+}
+showMenu();
+showCart();
+</script>
+</body>
+</html>
